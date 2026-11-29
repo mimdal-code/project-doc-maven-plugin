@@ -64,6 +64,49 @@ class GenerateMojoAllFormatsIntegrationTest {
         assertPdf(pdf);
     }
 
+
+    @Test
+    void shouldGenerateAllFormatsFromScaffold() throws Exception {
+        Path project = createProject("scaffold-workflow");
+
+        ScaffoldMojo scaffoldMojo = new ScaffoldMojo();
+        setField(scaffoldMojo, "projectDirectory", project.toFile());
+        scaffoldMojo.setLog(createLog());
+        scaffoldMojo.execute();
+
+        Path config = project.resolve("project-doc/project-doc.yaml");
+        assertTrue(Files.isRegularFile(config));
+
+        GenerateMojo mojo = createMojo(project);
+        setField(mojo, "configFile", config.toFile());
+        mojo.execute();
+
+        Path output = project.resolve("target/project-doc");
+        Path markdown = output.resolve("installation-guide.md");
+        Path html = output.resolve("installation-guide.html");
+        Path docx = output.resolve("installation-guide.docx");
+        Path pdf = output.resolve("installation-guide.pdf");
+
+        assertTrue(Files.isRegularFile(markdown));
+        assertTrue(Files.isRegularFile(html));
+        assertTrue(Files.isRegularFile(docx));
+        assertTrue(Files.isRegularFile(pdf));
+
+        assertTrue(Files.readString(markdown).contains(
+                "Application Installation Guide"));
+        assertTrue(Files.readString(html).contains(
+                "Application Installation Guide"));
+
+        try (InputStream input = Files.newInputStream(docx);
+             XWPFDocument document = new XWPFDocument(input)) {
+            assertTrue(document.getParagraphs().stream()
+                    .anyMatch(paragraph -> paragraph.getText()
+                            .contains("Application Installation Guide")));
+        }
+
+        assertPdf(pdf);
+    }
+
     @Test
     void shouldRejectOutputPathOutsideConfiguredDirectory() throws Exception {
         Path project = createProject("unsafe-output");

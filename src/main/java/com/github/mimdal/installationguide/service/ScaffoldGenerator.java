@@ -66,7 +66,7 @@ public class ScaffoldGenerator {
                 try (XWPFDocument document = new XWPFDocument()) {
                     document.createParagraph()
                             .createRun()
-                            .setText("${main.title}");
+                            .setText("${main.document.title}");
 
                     document.createParagraph()
                             .createRun()
