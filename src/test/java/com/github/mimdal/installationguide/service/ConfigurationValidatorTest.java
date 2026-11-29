@@ -95,8 +95,116 @@ class ConfigurationValidatorTest {
         );
     }
 
+    @Test
+    void shouldAcceptAllSupportedTemplateExtensions() throws Exception {
+        Path project = Files.createDirectories(temporaryDirectory.resolve("formats"));
+        Path dataFile = project.resolve("main.yaml");
+
+        Files.writeString(
+                dataFile,
+                "template-key: main\nmessage: world\n",
+                StandardCharsets.UTF_8
+        );
+
+        String[][] formats = {
+                {"markdown", ".tmpl"},
+                {"html", ".tmpl"},
+                {"docx", ".docx"},
+                {"pdf", ".docx"}
+        };
+
+        for (String[] entry : formats) {
+            String format = entry[0];
+            String extension = entry[1];
+            Path templateFile = project.resolve("template-" + format + extension);
+
+            Files.writeString(
+                    templateFile,
+                    "Template content",
+                    StandardCharsets.UTF_8
+            );
+
+            ValidationResult result = validator().validate(
+                    project,
+                    project.resolve("target/docs"),
+                    Collections.singletonList(configuration(
+                            format,
+                            templateFile.toString(),
+                            dataFile.toString()
+                    ))
+            );
+
+            assertFalse(
+                    result.hasErrors(),
+                    "Format '" + format + "' should accept extension '"
+                            + extension + "': " + describe(result)
+            );
+        }
+    }
+
+    @Test
+    void shouldRejectIncompatibleTemplateExtensions() throws Exception {
+        Path project = Files.createDirectories(temporaryDirectory.resolve("incompatible"));
+        Path dataFile = project.resolve("main.yaml");
+
+        Files.writeString(
+                dataFile,
+                "template-key: main\nmessage: world\n",
+                StandardCharsets.UTF_8
+        );
+
+        String[][] formats = {
+                {"markdown", ".docx"},
+                {"html", ".docx"},
+                {"docx", ".tmpl"},
+                {"pdf", ".tmpl"}
+        };
+
+        for (String[] entry : formats) {
+            String format = entry[0];
+            String extension = entry[1];
+            Path templateFile = project.resolve("template-" + format + extension);
+
+            Files.writeString(
+                    templateFile,
+                    "Template content",
+                    StandardCharsets.UTF_8
+            );
+
+            ValidationResult result = validator().validate(
+                    project,
+                    project.resolve("target/docs"),
+                    Collections.singletonList(configuration(
+                            format,
+                            templateFile.toString(),
+                            dataFile.toString()
+                    ))
+            );
+
+            assertFalse(
+                    !result.hasErrors(),
+                    "Format '" + format + "' should reject extension '"
+                            + extension + "'."
+            );
+        }
+    }
+
     private ConfigurationValidator validator() {
         return new ConfigurationValidator(new YamlDataLoader());
+    }
+
+    private TemplateConfig configuration(
+            String format,
+            String templatePath,
+            String yamlPath
+    ) {
+        TemplateConfig template = new TemplateConfig();
+        template.setName("guide");
+        template.setFormat(format);
+        template.setFile(templatePath);
+        template.setOutput("guide." + format);
+        template.setDataFiles(Collections.singletonList(yamlPath));
+        return template;
     }
 
     private TemplateConfig configuration(String templatePath, String yamlPath) {
