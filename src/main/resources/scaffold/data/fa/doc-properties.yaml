@@ -1,0 +1,18 @@
+template-key: properties
+properties:
+  heading: "مرجع تنظیمات"
+  description: "جدول زیر نمونه‌ای از تنظیمات رایج برنامه را نشان می‌دهد. مقادیر نمونه را با مقادیر محیط خود جایگزین کنید."
+  sections:
+    - heading: "تنظیمات پایگاه داده"
+      items:
+        - name: "spring.datasource.url"
+          value: "jdbc:postgresql://localhost:5432/application"
+          description: "نشانی اتصال JDBC"
+        - name: "spring.datasource.username"
+          value: "application_user"
+          description: "نام حساب پایگاه داده"
+    - heading: "Monitoring"
+      items:
+        - name: "management.tracing.enabled"
+          value: "true"
+          description: "فعال‌سازی رهگیری توزیع‌شده"

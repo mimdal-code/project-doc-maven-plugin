@@ -1,38 +1,254 @@
 output-directory: target/project-doc
 
 templates:
-  - name: installation-guide-markdown
+  - name: installation-guide-en-markdown
     format: markdown
     template: project-doc/template/installation-guide.md.tmpl
-    output: installation-guide.md
+    output: en/installation-guide.md
     data-files:
-      - project-doc/data/doc-main.yaml
-      - project-doc/data/doc-vault.yaml
-      - project-doc/data/doc-properties.yaml
+      - project-doc/data/en/doc-main.yaml
+      - project-doc/data/en/doc-vault.yaml
+      - project-doc/data/en/doc-properties.yaml
 
-  - name: installation-guide-html
+  - name: installation-guide-en-html
     format: html
     template: project-doc/template/installation-guide.html.tmpl
-    output: installation-guide.html
+    output: en/installation-guide.html
     data-files:
-      - project-doc/data/doc-main.yaml
-      - project-doc/data/doc-vault.yaml
-      - project-doc/data/doc-properties.yaml
+      - project-doc/data/en/doc-main.yaml
+      - project-doc/data/en/doc-vault.yaml
+      - project-doc/data/en/doc-properties.yaml
 
-  - name: installation-guide-docx
+  - name: installation-guide-en-docx
     format: docx
     template: project-doc/template/installation-guide.docx
-    output: installation-guide.docx
+    output: en/installation-guide.docx
     data-files:
-      - project-doc/data/doc-main.yaml
-      - project-doc/data/doc-vault.yaml
-      - project-doc/data/doc-properties.yaml
+      - project-doc/data/en/doc-main.yaml
+      - project-doc/data/en/doc-vault.yaml
+      - project-doc/data/en/doc-properties.yaml
 
-  - name: installation-guide-pdf
+  - name: installation-guide-en-pdf
     format: pdf
     template: project-doc/template/installation-guide.docx
-    output: installation-guide.pdf
+    output: en/installation-guide.pdf
     data-files:
-      - project-doc/data/doc-main.yaml
-      - project-doc/data/doc-vault.yaml
-      - project-doc/data/doc-properties.yaml
+      - project-doc/data/en/doc-main.yaml
+      - project-doc/data/en/doc-vault.yaml
+      - project-doc/data/en/doc-properties.yaml
+
+  - name: installation-guide-fa-markdown
+    format: markdown
+    template: project-doc/template/installation-guide.md.tmpl
+    output: fa/installation-guide.md
+    data-files:
+      - project-doc/data/fa/doc-main.yaml
+      - project-doc/data/fa/doc-vault.yaml
+      - project-doc/data/fa/doc-properties.yaml
+
+  - name: installation-guide-fa-html
+    format: html
+    template: project-doc/template/installation-guide.html.tmpl
+    output: fa/installation-guide.html
+    data-files:
+      - project-doc/data/fa/doc-main.yaml
+      - project-doc/data/fa/doc-vault.yaml
+      - project-doc/data/fa/doc-properties.yaml
+
+  - name: installation-guide-fa-docx
+    format: docx
+    template: project-doc/template/installation-guide.docx
+    output: fa/installation-guide.docx
+    data-files:
+      - project-doc/data/fa/doc-main.yaml
+      - project-doc/data/fa/doc-vault.yaml
+      - project-doc/data/fa/doc-properties.yaml
+
+  - name: installation-guide-fa-pdf
+    format: pdf
+    template: project-doc/template/installation-guide.docx
+    output: fa/installation-guide.pdf
+    data-files:
+      - project-doc/data/fa/doc-main.yaml
+      - project-doc/data/fa/doc-vault.yaml
+      - project-doc/data/fa/doc-properties.yaml
+
+  - name: installation-guide-ar-markdown
+    format: markdown
+    template: project-doc/template/installation-guide.md.tmpl
+    output: ar/installation-guide.md
+    data-files:
+      - project-doc/data/ar/doc-main.yaml
+      - project-doc/data/ar/doc-vault.yaml
+      - project-doc/data/ar/doc-properties.yaml
+
+  - name: installation-guide-ar-html
+    format: html
+    template: project-doc/template/installation-guide.html.tmpl
+    output: ar/installation-guide.html
+    data-files:
+      - project-doc/data/ar/doc-main.yaml
+      - project-doc/data/ar/doc-vault.yaml
+      - project-doc/data/ar/doc-properties.yaml
+
+  - name: installation-guide-ar-docx
+    format: docx
+    template: project-doc/template/installation-guide.docx
+    output: ar/installation-guide.docx
+    data-files:
+      - project-doc/data/ar/doc-main.yaml
+      - project-doc/data/ar/doc-vault.yaml
+      - project-doc/data/ar/doc-properties.yaml
+
+  - name: installation-guide-ar-pdf
+    format: pdf
+    template: project-doc/template/installation-guide.docx
+    output: ar/installation-guide.pdf
+    data-files:
+      - project-doc/data/ar/doc-main.yaml
+      - project-doc/data/ar/doc-vault.yaml
+      - project-doc/data/ar/doc-properties.yaml
+
+  - name: installation-guide-he-markdown
+    format: markdown
+    template: project-doc/template/installation-guide.md.tmpl
+    output: he/installation-guide.md
+    data-files:
+      - project-doc/data/he/doc-main.yaml
+      - project-doc/data/he/doc-vault.yaml
+      - project-doc/data/he/doc-properties.yaml
+
+  - name: installation-guide-he-html
+    format: html
+    template: project-doc/template/installation-guide.html.tmpl
+    output: he/installation-guide.html
+    data-files:
+      - project-doc/data/he/doc-main.yaml
+      - project-doc/data/he/doc-vault.yaml
+      - project-doc/data/he/doc-properties.yaml
+
+  - name: installation-guide-he-docx
+    format: docx
+    template: project-doc/template/installation-guide.docx
+    output: he/installation-guide.docx
+    data-files:
+      - project-doc/data/he/doc-main.yaml
+      - project-doc/data/he/doc-vault.yaml
+      - project-doc/data/he/doc-properties.yaml
+
+  - name: installation-guide-he-pdf
+    format: pdf
+    template: project-doc/template/installation-guide.docx
+    output: he/installation-guide.pdf
+    data-files:
+      - project-doc/data/he/doc-main.yaml
+      - project-doc/data/he/doc-vault.yaml
+      - project-doc/data/he/doc-properties.yaml
+
+  - name: installation-guide-de-markdown
+    format: markdown
+    template: project-doc/template/installation-guide.md.tmpl
+    output: de/installation-guide.md
+    data-files:
+      - project-doc/data/de/doc-main.yaml
+      - project-doc/data/de/doc-vault.yaml
+      - project-doc/data/de/doc-properties.yaml
+
+  - name: installation-guide-de-html
+    format: html
+    template: project-doc/template/installation-guide.html.tmpl
+    output: de/installation-guide.html
+    data-files:
+      - project-doc/data/de/doc-main.yaml
+      - project-doc/data/de/doc-vault.yaml
+      - project-doc/data/de/doc-properties.yaml
+
+  - name: installation-guide-de-docx
+    format: docx
+    template: project-doc/template/installation-guide.docx
+    output: de/installation-guide.docx
+    data-files:
+      - project-doc/data/de/doc-main.yaml
+      - project-doc/data/de/doc-vault.yaml
+      - project-doc/data/de/doc-properties.yaml
+
+  - name: installation-guide-de-pdf
+    format: pdf
+    template: project-doc/template/installation-guide.docx
+    output: de/installation-guide.pdf
+    data-files:
+      - project-doc/data/de/doc-main.yaml
+      - project-doc/data/de/doc-vault.yaml
+      - project-doc/data/de/doc-properties.yaml
+
+  - name: installation-guide-fr-markdown
+    format: markdown
+    template: project-doc/template/installation-guide.md.tmpl
+    output: fr/installation-guide.md
+    data-files:
+      - project-doc/data/fr/doc-main.yaml
+      - project-doc/data/fr/doc-vault.yaml
+      - project-doc/data/fr/doc-properties.yaml
+
+  - name: installation-guide-fr-html
+    format: html
+    template: project-doc/template/installation-guide.html.tmpl
+    output: fr/installation-guide.html
+    data-files:
+      - project-doc/data/fr/doc-main.yaml
+      - project-doc/data/fr/doc-vault.yaml
+      - project-doc/data/fr/doc-properties.yaml
+
+  - name: installation-guide-fr-docx
+    format: docx
+    template: project-doc/template/installation-guide.docx
+    output: fr/installation-guide.docx
+    data-files:
+      - project-doc/data/fr/doc-main.yaml
+      - project-doc/data/fr/doc-vault.yaml
+      - project-doc/data/fr/doc-properties.yaml
+
+  - name: installation-guide-fr-pdf
+    format: pdf
+    template: project-doc/template/installation-guide.docx
+    output: fr/installation-guide.pdf
+    data-files:
+      - project-doc/data/fr/doc-main.yaml
+      - project-doc/data/fr/doc-vault.yaml
+      - project-doc/data/fr/doc-properties.yaml
+
+  - name: installation-guide-cn-markdown
+    format: markdown
+    template: project-doc/template/installation-guide.md.tmpl
+    output: cn/installation-guide.md
+    data-files:
+      - project-doc/data/cn/doc-main.yaml
+      - project-doc/data/cn/doc-vault.yaml
+      - project-doc/data/cn/doc-properties.yaml
+
+  - name: installation-guide-cn-html
+    format: html
+    template: project-doc/template/installation-guide.html.tmpl
+    output: cn/installation-guide.html
+    data-files:
+      - project-doc/data/cn/doc-main.yaml
+      - project-doc/data/cn/doc-vault.yaml
+      - project-doc/data/cn/doc-properties.yaml
+
+  - name: installation-guide-cn-docx
+    format: docx
+    template: project-doc/template/installation-guide.docx
+    output: cn/installation-guide.docx
+    data-files:
+      - project-doc/data/cn/doc-main.yaml
+      - project-doc/data/cn/doc-vault.yaml
+      - project-doc/data/cn/doc-properties.yaml
+
+  - name: installation-guide-cn-pdf
+    format: pdf
+    template: project-doc/template/installation-guide.docx
+    output: cn/installation-guide.pdf
+    data-files:
+      - project-doc/data/cn/doc-main.yaml
+      - project-doc/data/cn/doc-vault.yaml
+      - project-doc/data/cn/doc-properties.yaml

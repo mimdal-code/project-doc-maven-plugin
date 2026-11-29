@@ -1,0 +1,9 @@
+template-key: vault
+vault:
+  heading: "Geheimnisverwaltung"
+  intro: "Speichern Sie Zugangsdaten und Token in einem zugelassenen Secret-Management-System. Echte Passwörter, private Schlüssel und Zugriffstoken gehören nicht ins Quellcode-Repository."
+  database:
+    username: "Datenbankbenutzername"
+    password: "Datenbankpasswort"
+  authentication:
+    client-secret: "Client-Geheimnis des Identitätsanbieters"

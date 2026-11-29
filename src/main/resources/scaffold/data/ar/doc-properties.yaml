@@ -1,0 +1,18 @@
+template-key: properties
+properties:
+  heading: "مرجع الإعدادات"
+  description: "يوضح الجدول التالي أمثلة على إعدادات التطبيق الشائعة. استبدل القيم التجريبية بقيم البيئة الفعلية."
+  sections:
+    - heading: "إعدادات قاعدة البيانات"
+      items:
+        - name: "spring.datasource.url"
+          value: "jdbc:postgresql://localhost:5432/application"
+          description: "عنوان اتصال JDBC"
+        - name: "spring.datasource.username"
+          value: "application_user"
+          description: "اسم حساب قاعدة البيانات"
+    - heading: "Monitoring"
+      items:
+        - name: "management.tracing.enabled"
+          value: "true"
+          description: "تمكين التتبع الموزع"

@@ -1,0 +1,18 @@
+template-key: properties
+properties:
+  heading: "配置参考"
+  description: "下表展示常见应用程序配置项。请根据实际环境替换示例值。"
+  sections:
+    - heading: "数据库配置"
+      items:
+        - name: "spring.datasource.url"
+          value: "jdbc:postgresql://localhost:5432/application"
+          description: "JDBC 数据库连接地址"
+        - name: "spring.datasource.username"
+          value: "application_user"
+          description: "数据库账户名称"
+    - heading: "Monitoring"
+      items:
+        - name: "management.tracing.enabled"
+          value: "true"
+          description: "启用分布式跟踪"

@@ -1,0 +1,29 @@
+template-key: main
+document:
+  language: "de"
+  direction: "ltr"
+  title: "Installations- und Konfigurationshandbuch"
+  subtitle: "Ein umfassendes Beispiel für Projektdokumentation"
+  version: "1.0.0"
+introduction:
+  heading: "Einleitung"
+  body: "Dieses Handbuch beschreibt die Vorbereitung, Installation, Konfiguration und den Betrieb der Anwendung. Außerdem zeigt es Dokumentationsstrukturen, Einstellungen, Sicherheitshinweise und Fehlerbehebung."
+environment:
+  heading: "Systemanforderungen"
+  description: "Verwenden Sie ein unterstütztes Betriebssystem, eine kompatible Java-Laufzeitumgebung, Netzwerkzugriff auf die erforderlichen Repositories und ausreichende Berechtigungen."
+installation:
+  heading: "Installation"
+  step1-heading: "Umgebung vorbereiten"
+  step1-body: "Prüfen Sie die Java-Version, den verfügbaren Speicherplatz, die Netzwerkverbindung und den Zugriff auf das Installationspaket."
+  step2-heading: "Anwendung installieren"
+  step2-body: "Laden Sie das freigegebene Anwendungspaket herunter, prüfen Sie die Prüfsumme und legen Sie es im Installationsverzeichnis ab."
+  step3-heading: "Anwendung starten"
+  step3-body: "Übernehmen Sie die Konfiguration und starten Sie die Anwendung über den Dienstmanager oder den dokumentierten Startbefehl."
+troubleshooting:
+  heading: "Fehlerbehebung"
+  question: "Die Anwendung kann keine Verbindung zur Datenbank herstellen."
+  answer: "Prüfen Sie Datenbank-URL, Netzwerkzugriff, Zugangsdaten, Firewall-Regeln und Verfügbarkeit der Datenbank. Untersuchen Sie außerdem die Anwendungsprotokolle."
+references:
+  heading: "Referenzen"
+  name: "Projektdokumentation"
+  url: "https://example.com/docs"

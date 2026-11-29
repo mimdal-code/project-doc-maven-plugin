@@ -1,0 +1,18 @@
+template-key: properties
+properties:
+  heading: "Configuration Reference"
+  description: "The following table illustrates common application settings. Replace example values with environment-specific values."
+  sections:
+    - heading: "Database settings"
+      items:
+        - name: "spring.datasource.url"
+          value: "jdbc:postgresql://localhost:5432/application"
+          description: "JDBC connection URL"
+        - name: "spring.datasource.username"
+          value: "application_user"
+          description: "Database account name"
+    - heading: "Monitoring"
+      items:
+        - name: "management.tracing.enabled"
+          value: "true"
+          description: "Enable distributed tracing"

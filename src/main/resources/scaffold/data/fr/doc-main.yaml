@@ -1,0 +1,29 @@
+template-key: main
+document:
+  language: "fr"
+  direction: "ltr"
+  title: "Guide d’installation et de configuration"
+  subtitle: "Un exemple complet de documentation de projet"
+  version: "1.0.0"
+introduction:
+  heading: "Introduction"
+  body: "Ce guide explique comment préparer, installer, configurer et exploiter l’application. Il présente également la structure documentaire, les paramètres, les consignes de sécurité et le dépannage."
+environment:
+  heading: "Prérequis système"
+  description: "Utilisez un système d’exploitation pris en charge, un environnement Java compatible, un accès réseau aux dépôts nécessaires et des autorisations suffisantes."
+installation:
+  heading: "Installation"
+  step1-heading: "Préparer l’environnement"
+  step1-body: "Vérifiez la version de Java, l’espace disque disponible, la connexion réseau et l’accès au paquet de l’application."
+  step2-heading: "Installer l’application"
+  step2-body: "Téléchargez le paquet approuvé, vérifiez sa somme de contrôle et placez-le dans le répertoire d’installation."
+  step3-heading: "Démarrer l’application"
+  step3-body: "Appliquez la configuration et démarrez l’application avec le gestionnaire de services ou la commande documentée."
+troubleshooting:
+  heading: "Dépannage"
+  question: "L’application ne parvient pas à se connecter à la base de données."
+  answer: "Vérifiez l’URL de la base de données, le réseau, les identifiants, les règles du pare-feu et la disponibilité de la base. Consultez les journaux de l’application."
+references:
+  heading: "Références"
+  name: "Documentation du projet"
+  url: "https://example.com/docs"

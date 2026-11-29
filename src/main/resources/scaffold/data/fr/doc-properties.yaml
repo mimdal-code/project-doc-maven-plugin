@@ -1,0 +1,18 @@
+template-key: properties
+properties:
+  heading: "Référence de configuration"
+  description: "Le tableau suivant présente des exemples de paramètres courants. Remplacez les valeurs d’exemple par celles de votre environnement."
+  sections:
+    - heading: "Paramètres de base de données"
+      items:
+        - name: "spring.datasource.url"
+          value: "jdbc:postgresql://localhost:5432/application"
+          description: "URL de connexion JDBC"
+        - name: "spring.datasource.username"
+          value: "application_user"
+          description: "Nom du compte de base de données"
+    - heading: "Monitoring"
+      items:
+        - name: "management.tracing.enabled"
+          value: "true"
+          description: "Activer le traçage distribué"

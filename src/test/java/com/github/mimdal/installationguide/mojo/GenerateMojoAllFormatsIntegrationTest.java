@@ -82,10 +82,10 @@ class GenerateMojoAllFormatsIntegrationTest {
         mojo.execute();
 
         Path output = project.resolve("target/project-doc");
-        Path markdown = output.resolve("installation-guide.md");
-        Path html = output.resolve("installation-guide.html");
-        Path docx = output.resolve("installation-guide.docx");
-        Path pdf = output.resolve("installation-guide.pdf");
+        Path markdown = output.resolve("en/installation-guide.md");
+        Path html = output.resolve("en/installation-guide.html");
+        Path docx = output.resolve("en/installation-guide.docx");
+        Path pdf = output.resolve("en/installation-guide.pdf");
 
         assertTrue(Files.isRegularFile(markdown));
         assertTrue(Files.isRegularFile(html));
@@ -93,15 +93,15 @@ class GenerateMojoAllFormatsIntegrationTest {
         assertTrue(Files.isRegularFile(pdf));
 
         assertTrue(Files.readString(markdown).contains(
-                "Application Installation Guide"));
+                "Application Installation and Configuration Guide"));
         assertTrue(Files.readString(html).contains(
-                "Application Installation Guide"));
+                "Application Installation and Configuration Guide"));
 
         try (InputStream input = Files.newInputStream(docx);
              XWPFDocument document = new XWPFDocument(input)) {
             assertTrue(document.getParagraphs().stream()
                     .anyMatch(paragraph -> paragraph.getText()
-                            .contains("Application Installation Guide")));
+                            .contains("Application Installation and Configuration Guide")));
         }
 
         assertPdf(pdf);

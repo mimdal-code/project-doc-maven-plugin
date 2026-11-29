@@ -1,0 +1,18 @@
+template-key: properties
+properties:
+  heading: "מדריך הגדרות"
+  description: "הטבלה הבאה מציגה דוגמאות להגדרות יישום נפוצות. יש להחליף את ערכי הדוגמה בערכים המתאימים לסביבה."
+  sections:
+    - heading: "הגדרות מסד נתונים"
+      items:
+        - name: "spring.datasource.url"
+          value: "jdbc:postgresql://localhost:5432/application"
+          description: "כתובת חיבור JDBC"
+        - name: "spring.datasource.username"
+          value: "application_user"
+          description: "שם חשבון מסד הנתונים"
+    - heading: "Monitoring"
+      items:
+        - name: "management.tracing.enabled"
+          value: "true"
+          description: "הפעלת מעקב מבוזר"

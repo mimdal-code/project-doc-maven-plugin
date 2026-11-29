@@ -1,0 +1,38 @@
+output-directory: target/project-doc
+
+templates:
+  - name: installation-guide-markdown
+    format: markdown
+    template: project-doc/template/installation-guide.md.tmpl
+    output: installation-guide.md
+    data-files:
+      - project-doc/data/doc-main.yaml
+      - project-doc/data/doc-vault.yaml
+      - project-doc/data/doc-properties.yaml
+
+  - name: installation-guide-html
+    format: html
+    template: project-doc/template/installation-guide.html.tmpl
+    output: installation-guide.html
+    data-files:
+      - project-doc/data/doc-main.yaml
+      - project-doc/data/doc-vault.yaml
+      - project-doc/data/doc-properties.yaml
+
+  - name: installation-guide-docx
+    format: docx
+    template: project-doc/template/installation-guide.docx
+    output: installation-guide.docx
+    data-files:
+      - project-doc/data/doc-main.yaml
+      - project-doc/data/doc-vault.yaml
+      - project-doc/data/doc-properties.yaml
+
+  - name: installation-guide-pdf
+    format: pdf
+    template: project-doc/template/installation-guide.docx
+    output: installation-guide.pdf
+    data-files:
+      - project-doc/data/doc-main.yaml
+      - project-doc/data/doc-vault.yaml
+      - project-doc/data/doc-properties.yaml

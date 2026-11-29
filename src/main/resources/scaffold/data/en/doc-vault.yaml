@@ -1,0 +1,9 @@
+template-key: vault
+vault:
+  heading: "Secret Management"
+  intro: "Store credentials and tokens in an approved secret manager. Never commit real passwords, private keys, or access tokens to source control."
+  database:
+    username: "Database username"
+    password: "Database password"
+  authentication:
+    client-secret: "Identity provider client secret"

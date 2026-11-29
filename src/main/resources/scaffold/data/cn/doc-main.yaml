@@ -1,0 +1,29 @@
+template-key: main
+document:
+  language: "zh-CN"
+  direction: "ltr"
+  title: "应用程序安装与配置指南"
+  subtitle: "完整的项目文档示例"
+  version: "1.0.0"
+introduction:
+  heading: "简介"
+  body: "本指南介绍应用程序的环境准备、安装、配置和运行方法，同时展示文档结构、配置参考、安全建议和故障排查。"
+environment:
+  heading: "系统要求"
+  description: "请使用受支持的操作系统、兼容的 Java 运行环境、所需软件仓库的网络访问权限，以及安装和运行应用程序所需的权限。"
+installation:
+  heading: "安装"
+  step1-heading: "准备环境"
+  step1-body: "检查 Java 版本、可用磁盘空间、网络连接以及应用程序安装包的访问权限。"
+  step2-heading: "安装应用程序"
+  step2-body: "下载经过批准的应用程序安装包，验证校验和，并将其放入指定的安装目录。"
+  step3-heading: "启动应用程序"
+  step3-body: "应用配置，并通过服务管理器或文档中指定的启动命令运行应用程序。"
+troubleshooting:
+  heading: "故障排查"
+  question: "应用程序无法连接到数据库。"
+  answer: "请检查数据库 URL、网络连接、凭据、防火墙规则和数据库可用性，并查看应用程序日志以确定具体原因。"
+references:
+  heading: "参考资料"
+  name: "项目文档"
+  url: "https://example.com/docs"

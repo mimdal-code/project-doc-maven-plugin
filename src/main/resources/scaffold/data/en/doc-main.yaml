@@ -1,0 +1,29 @@
+template-key: main
+document:
+  language: "en"
+  direction: "ltr"
+  title: "Application Installation and Configuration Guide"
+  subtitle: "A comprehensive example of project documentation"
+  version: "1.0.0"
+introduction:
+  heading: "Introduction"
+  body: "This guide explains how to prepare, install, configure, and operate the application. It also demonstrates structured documentation, configuration references, security guidance, and troubleshooting."
+environment:
+  heading: "System Requirements"
+  description: "Use a supported operating system, a compatible Java runtime, network access to the required repositories, and sufficient permissions to install and run the application."
+installation:
+  heading: "Installation"
+  step1-heading: "Prepare the environment"
+  step1-body: "Verify the Java version, available disk space, network connectivity, and access to the application distribution."
+  step2-heading: "Install the application"
+  step2-body: "Download the approved application package, verify its checksum, and place it in the designated installation directory."
+  step3-heading: "Start the application"
+  step3-body: "Apply the configuration and start the application using the service manager or the documented startup command."
+troubleshooting:
+  heading: "Troubleshooting"
+  question: "The application cannot connect to the database."
+  answer: "Verify the database URL, network access, credentials, firewall rules, and database availability. Review the application logs for the underlying error."
+references:
+  heading: "References"
+  name: "Project documentation"
+  url: "https://example.com/docs"

@@ -1,0 +1,18 @@
+template-key: properties
+properties:
+  heading: "Konfigurationsreferenz"
+  description: "Die folgende Tabelle zeigt Beispiele für häufig verwendete Anwendungseinstellungen. Ersetzen Sie die Beispielwerte durch umgebungsspezifische Werte."
+  sections:
+    - heading: "Datenbankeinstellungen"
+      items:
+        - name: "spring.datasource.url"
+          value: "jdbc:postgresql://localhost:5432/application"
+          description: "JDBC-Verbindungs-URL"
+        - name: "spring.datasource.username"
+          value: "application_user"
+          description: "Datenbankkontoname"
+    - heading: "Monitoring"
+      items:
+        - name: "management.tracing.enabled"
+          value: "true"
+          description: "Verteiltes Tracing aktivieren"

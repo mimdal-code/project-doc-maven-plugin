@@ -363,11 +363,29 @@ public class DocxTemplateRenderer {
 
         for (String part : parts) {
 
-            if (!(current instanceof Map<?, ?>)) {
+            if (current instanceof Map<?, ?>) {
+                current = ((Map<?, ?>) current).get(part);
+
+            } else if (current instanceof java.util.List<?>) {
+                int index;
+
+                try {
+                    index = Integer.parseInt(part);
+                } catch (NumberFormatException exception) {
+                    return null;
+                }
+
+                java.util.List<?> values = (java.util.List<?>) current;
+
+                if (index < 0 || index >= values.size()) {
+                    return null;
+                }
+
+                current = values.get(index);
+
+            } else {
                 return null;
             }
-
-            current = ((Map<?, ?>) current).get(part);
 
             if (current == null) {
                 return null;

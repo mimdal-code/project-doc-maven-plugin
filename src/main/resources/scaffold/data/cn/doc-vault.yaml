@@ -1,0 +1,9 @@
+template-key: vault
+vault:
+  heading: "密钥管理"
+  intro: "请将凭据和令牌保存在经过批准的密钥管理系统中。不要将真实密码、私钥或访问令牌提交到源代码仓库。"
+  database:
+    username: "数据库用户名"
+    password: "数据库密码"
+  authentication:
+    client-secret: "身份提供商客户端密钥"

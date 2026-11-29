@@ -192,6 +192,90 @@ class DocxTemplateRendererTest {
         ));
     }
 
+    @Test
+    void shouldResolveNestedListValues() throws Exception {
+
+        Path template = createTemplate(document -> {
+            document.createParagraph()
+                    .createRun()
+                    .setText(
+                            "${properties.sections.0.heading} - "
+                                    + "${properties.sections.0.items.1.name}"
+                    );
+        });
+
+        Map<String, Object> firstItem = new HashMap<>();
+        firstItem.put("name", "database.url");
+
+        Map<String, Object> secondItem = new HashMap<>();
+        secondItem.put("name", "database.username");
+
+        Map<String, Object> section = new HashMap<>();
+        section.put("heading", "Database settings");
+        section.put(
+                "items",
+                java.util.Arrays.asList(firstItem, secondItem)
+        );
+
+        Map<String, Object> properties = new HashMap<>();
+        properties.put("sections", java.util.Arrays.asList(section));
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("properties", properties);
+
+        Path output = temporaryDirectory.resolve("nested-list.docx");
+
+        renderer.render(template, output, data);
+
+        try (InputStream input = Files.newInputStream(output);
+             XWPFDocument document = new XWPFDocument(input)) {
+
+            assertEquals(
+                    "Database settings - database.username",
+                    document.getParagraphs().get(0).getText()
+            );
+        }
+    }
+
+    @Test
+    void shouldFailWhenListIndexIsInvalidOrOutOfRange() throws Exception {
+
+        Map<String, Object> section = new HashMap<>();
+        section.put("heading", "Database settings");
+
+        Map<String, Object> properties = new HashMap<>();
+        properties.put("sections", java.util.Arrays.asList(section));
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("properties", properties);
+
+        for (String expression : java.util.Arrays.asList(
+                "properties.sections.5.heading",
+                "properties.sections.invalid.heading",
+                "properties.sections.-1.heading"
+        )) {
+            Path template = createTemplate(document ->
+                    document.createParagraph()
+                            .createRun()
+                            .setText("${" + expression + "}")
+            );
+
+            Path output = temporaryDirectory.resolve(
+                    "invalid-index-" + Math.abs(expression.hashCode()) + ".docx"
+            );
+
+            IOException exception = assertThrows(
+                    IOException.class,
+                    () -> renderer.render(template, output, data)
+            );
+
+            assertTrue(
+                    exception.getMessage().contains("${" + expression + "}")
+            );
+            assertTrue(Files.notExists(output));
+        }
+    }
+
     private Map<String, Object> dataModel(String title) {
         Map<String, Object> main = new HashMap<>();
         main.put("title", title);
