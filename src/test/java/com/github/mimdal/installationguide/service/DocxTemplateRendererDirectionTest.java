@@ -1,5 +1,6 @@
 package com.github.mimdal.installationguide.service;
 
+import org.apache.poi.wp.usermodel.HeaderFooterType;
 import org.apache.poi.xwpf.usermodel.*;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -114,6 +115,82 @@ class DocxTemplateRendererDirectionTest {
             );
         }
     }
+
+    @Test
+    void shouldApplyRightToLeftPropertiesToHeadersAndFooters() throws Exception {
+        Path template = createTemplateWithHeaderAndFooter();
+        Path output = temporaryDirectory.resolve("rtl-header-footer-output.docx");
+
+        new DocxTemplateRenderer().render(
+                template,
+                output,
+                Collections.emptyMap(),
+                "rtl"
+        );
+
+        try (XWPFDocument document =
+                     new XWPFDocument(Files.newInputStream(output))) {
+
+            assertFalse(document.getHeaderList().isEmpty());
+            assertFalse(document.getFooterList().isEmpty());
+
+            XWPFParagraph headerParagraph =
+                    document.getHeaderList().get(0).getParagraphs().get(0);
+
+            assertNotNull(headerParagraph.getCTP().getPPr());
+            assertNotNull(headerParagraph.getCTP().getPPr().getBidi());
+            assertEquals(
+                    STJc.RIGHT,
+                    headerParagraph.getCTP().getPPr().getJc().getVal()
+            );
+            assertFalse(
+                    headerParagraph.getRuns().get(0)
+                            .getCTR().getRPr()
+                            .getRtlList().isEmpty()
+            );
+
+            XWPFParagraph footerParagraph =
+                    document.getFooterList().get(0).getParagraphs().get(0);
+
+            assertNotNull(footerParagraph.getCTP().getPPr());
+            assertNotNull(footerParagraph.getCTP().getPPr().getBidi());
+            assertEquals(
+                    STJc.RIGHT,
+                    footerParagraph.getCTP().getPPr().getJc().getVal()
+            );
+            assertFalse(
+                    footerParagraph.getRuns().get(0)
+                            .getCTR().getRPr()
+                            .getRtlList().isEmpty()
+            );
+        }
+    }
+
+    private Path createTemplateWithHeaderAndFooter() throws Exception {
+        Path template = temporaryDirectory.resolve("header-footer-template.docx");
+
+        try (XWPFDocument document = new XWPFDocument()) {
+            XWPFHeader header =
+                    document.createHeader(HeaderFooterType.DEFAULT);
+            header.createParagraph()
+                    .createRun().setText("Header direction test");
+
+            XWPFFooter footer =
+                    document.createFooter(HeaderFooterType.DEFAULT);
+            footer.createParagraph()
+                    .createRun().setText("Footer direction test");
+
+            try (OutputStream output = Files.newOutputStream(template)) {
+                document.write(output);
+            }
+        }
+
+        return template;
+    }
+
+
+
+
 
     private Path createTemplate() throws Exception {
         Path template = temporaryDirectory.resolve("template.docx");
