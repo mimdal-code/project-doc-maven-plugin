@@ -50,4 +50,14 @@ public class TemplateConfig {
     public void setDataFiles(List<String> dataFiles) {
         this.dataFiles = dataFiles;
     }
+
+    /**
+     * Returns the parsed output format declared by this template.
+     *
+     * @return the configured template format
+     * @throws IllegalArgumentException when the format is missing or unsupported
+     */
+    public TemplateFormat getTemplateFormat() {
+        return TemplateFormat.fromValue(format);
+    }
 }
