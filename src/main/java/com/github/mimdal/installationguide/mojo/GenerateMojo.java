@@ -329,7 +329,15 @@ public class GenerateMojo extends AbstractMojo {
         getLog().info("  Template: " + templateResult.getTemplateFile());
         getLog().info("  Output:   " + templateResult.getOutputFile());
 
+        TemplateConfig configuration =
+                templateResult.getConfiguration();
+
+        getLog().info(
+                "  Format:   " + configuration.getTemplateFormat().getValue()
+        );
+
         templateRenderer.render(
+                configuration.getTemplateFormat(),
                 templateResult.getTemplateFile(),
                 templateResult.getOutputFile(),
                 templateResult.getDataModel()

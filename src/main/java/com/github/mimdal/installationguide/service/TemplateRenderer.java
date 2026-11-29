@@ -1,5 +1,6 @@
 package com.github.mimdal.installationguide.service;
 
+import com.github.mimdal.installationguide.model.TemplateFormat;
 import freemarker.template.Configuration;
 import freemarker.template.Template;
 import freemarker.template.TemplateException;
@@ -29,6 +30,30 @@ public class TemplateRenderer {
         configuration.setLogTemplateExceptions(false);
         configuration.setWrapUncheckedExceptions(true);
         configuration.setFallbackOnNullLoopVariable(false);
+    }
+
+    public void render(
+            TemplateFormat format,
+            Path templateFile,
+            Path outputFile,
+            Map<String, Object> dataModel
+    ) throws IOException, TemplateException {
+
+        if (format == null) {
+            throw new IllegalArgumentException(
+                    "Template format must not be null."
+            );
+        }
+
+        if (!format.isTextTemplate()) {
+            throw new UnsupportedOperationException(
+                    "Rendering for template format '"
+                            + format.getValue()
+                            + "' is not implemented."
+            );
+        }
+
+        render(templateFile, outputFile, dataModel);
     }
 
     public void render(
