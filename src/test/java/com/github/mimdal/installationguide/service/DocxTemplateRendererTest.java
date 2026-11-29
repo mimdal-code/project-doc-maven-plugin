@@ -305,4 +305,37 @@ class DocxTemplateRendererTest {
         }
     }
 
+
+    @Test
+    void shouldPreserveFormattingWhenPlaceholderStartsAtRunBoundary()
+            throws Exception {
+
+        Path template = createTemplate(document -> {
+            XWPFParagraph paragraph = document.createParagraph();
+
+            paragraph.createRun().setText("Prefix ");
+
+            XWPFRun placeholderRun = paragraph.createRun();
+            placeholderRun.setBold(true);
+            placeholderRun.setText("${main.title}");
+
+            paragraph.createRun().setText(" suffix");
+        });
+
+        Path output = temporaryDirectory.resolve("run-boundary.docx");
+
+        renderer.render(template, output, dataModel("Maven"));
+
+        try (InputStream input = Files.newInputStream(output);
+             XWPFDocument document = new XWPFDocument(input)) {
+
+            XWPFParagraph paragraph = document.getParagraphs().get(0);
+
+            assertEquals("Prefix Maven suffix", paragraph.getText());
+            assertTrue(paragraph.getRuns().get(1).isBold());
+            assertEquals("Maven", paragraph.getRuns().get(1).text());
+        }
+    }
+
+
 }

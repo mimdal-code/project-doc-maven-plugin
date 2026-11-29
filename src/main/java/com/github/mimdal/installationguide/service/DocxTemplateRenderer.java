@@ -231,8 +231,8 @@ public class DocxTemplateRenderer {
             String replacement
     ) {
 
-        Position startPosition = locate(runTexts, start);
-        Position endPosition = locate(runTexts, end);
+        Position startPosition = locate(runTexts, start, true);
+        Position endPosition = locate(runTexts, end, false);
 
         if (startPosition.runIndex == endPosition.runIndex) {
             String text = runTexts.get(startPosition.runIndex);
@@ -267,15 +267,27 @@ public class DocxTemplateRenderer {
         );
     }
 
-    private Position locate(List<String> runTexts, int absoluteOffset) {
+    private Position locate(
+            List<String> runTexts,
+            int absoluteOffset,
+            boolean preferNextRun
+    ) {
 
         int remaining = absoluteOffset;
 
         for (int i = 0; i < runTexts.size(); i++) {
             int length = runTexts.get(i).length();
 
-            if (remaining <= length) {
+            if (remaining < length) {
                 return new Position(i, remaining);
+            }
+
+            if (remaining == length) {
+                if (preferNextRun && i + 1 < runTexts.size()) {
+                    return new Position(i + 1, 0);
+                }
+
+                return new Position(i, length);
             }
 
             remaining -= length;
