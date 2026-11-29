@@ -1,9 +1,11 @@
 package com.github.mimdal.installationguide.service;
 
+import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.charset.StandardCharsets;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -69,4 +71,22 @@ class ScaffoldGeneratorTest {
         assertEquals(0, second.getCreated());
         assertEquals(7, second.getSkipped());
     }
+
+    @Test
+    void shouldCreateValidDocxTemplate() throws Exception {
+        new ScaffoldGenerator().generate(temporaryDirectory);
+
+        Path template = temporaryDirectory.resolve(
+                "project-doc/template/installation-guide.docx");
+
+        try (InputStream input = Files.newInputStream(template);
+             XWPFDocument document = new XWPFDocument(input)) {
+            assertTrue(
+                    !document.getParagraphs().isEmpty()
+                            || !document.getTables().isEmpty(),
+                    "Scaffold DOCX template should contain document content"
+            );
+        }
+    }
+
 }

@@ -2,6 +2,9 @@ package com.github.mimdal.installationguide.service;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.StandardOpenOption;
+import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -58,6 +61,30 @@ public class ScaffoldGenerator {
             }
 
             Files.createDirectories(target.getParent());
+
+            if ("template/installation-guide.docx".equals(relativeFile)) {
+                try (XWPFDocument document = new XWPFDocument()) {
+                    document.createParagraph()
+                            .createRun()
+                            .setText("${main.title}");
+
+                    document.createParagraph()
+                            .createRun()
+                            .setText("Generated project documentation.");
+
+                    try (OutputStream output = Files.newOutputStream(
+                            target,
+                            StandardOpenOption.CREATE_NEW,
+                            StandardOpenOption.WRITE)) {
+                        document.write(output);
+                    }
+
+                    created++;
+                } catch (java.nio.file.FileAlreadyExistsException exception) {
+                    skipped++;
+                }
+                continue;
+            }
 
             try (InputStream input = classLoader.getResourceAsStream(
                     RESOURCE_ROOT + relativeFile)) {
