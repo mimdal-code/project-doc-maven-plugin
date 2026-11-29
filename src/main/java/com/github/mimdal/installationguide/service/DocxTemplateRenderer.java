@@ -8,6 +8,9 @@ import org.apache.poi.xwpf.usermodel.XWPFFooter;
 import org.apache.poi.xwpf.usermodel.XWPFParagraph;
 import org.apache.poi.xwpf.usermodel.XWPFRun;
 import org.apache.poi.xwpf.usermodel.XWPFTable;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTPPr;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTRPr;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.STJc;
 import org.apache.poi.xwpf.usermodel.XWPFTableCell;
 import org.apache.xmlbeans.XmlCursor;
 import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTText;
@@ -35,6 +38,24 @@ public class DocxTemplateRenderer {
             Path outputFile,
             Map<String, Object> dataModel
     ) throws IOException {
+        render(templateFile, outputFile, dataModel, "ltr");
+    }
+
+    public void render(
+            Path templateFile,
+            Path outputFile,
+            Map<String, Object> dataModel,
+            String direction
+    ) throws IOException {
+
+        if (direction == null
+                || (!"ltr".equalsIgnoreCase(direction.trim())
+                && !"rtl".equalsIgnoreCase(direction.trim()))) {
+            throw new IllegalArgumentException(
+                    "Template direction must be 'ltr' or 'rtl'.");
+        }
+
+        boolean rtl = "rtl".equalsIgnoreCase(direction.trim());
 
         if (templateFile == null) {
             throw new IllegalArgumentException(
@@ -77,14 +98,14 @@ public class DocxTemplateRenderer {
             try (InputStream input = Files.newInputStream(templateFile);
                  XWPFDocument document = new XWPFDocument(input)) {
 
-                renderBody(document, dataModel);
+                renderBody(document, dataModel, rtl);
 
                 for (XWPFHeader header : document.getHeaderList()) {
-                    renderBody(header, dataModel);
+                    renderBody(header, dataModel, rtl);
                 }
 
                 for (XWPFFooter footer : document.getFooterList()) {
-                    renderBody(footer, dataModel);
+                    renderBody(footer, dataModel, rtl);
                 }
 
                 try (OutputStream output =
@@ -105,29 +126,25 @@ public class DocxTemplateRenderer {
 
     private void renderBody(
             IBody body,
-            Map<String, Object> dataModel
+            Map<String, Object> dataModel,
+            boolean rtl
     ) throws IOException {
 
         for (IBodyElement element : body.getBodyElements()) {
 
             if (element instanceof XWPFParagraph) {
-                renderParagraph(
-                        (XWPFParagraph) element,
-                        dataModel
-                );
+                renderParagraph((XWPFParagraph) element, dataModel, rtl);
 
             } else if (element instanceof XWPFTable) {
-                renderTable(
-                        (XWPFTable) element,
-                        dataModel
-                );
+                renderTable((XWPFTable) element, dataModel, rtl);
             }
         }
     }
 
     private void renderTable(
             XWPFTable table,
-            Map<String, Object> dataModel
+            Map<String, Object> dataModel,
+            boolean rtl
     ) throws IOException {
 
         for (org.apache.poi.xwpf.usermodel.XWPFTableRow row
@@ -136,11 +153,11 @@ public class DocxTemplateRenderer {
             for (XWPFTableCell cell : row.getTableCells()) {
 
                 for (XWPFParagraph paragraph : cell.getParagraphs()) {
-                    renderParagraph(paragraph, dataModel);
+                    renderParagraph(paragraph, dataModel, rtl);
                 }
 
                 for (XWPFTable nestedTable : cell.getTables()) {
-                    renderTable(nestedTable, dataModel);
+                    renderTable(nestedTable, dataModel, rtl);
                 }
             }
         }
@@ -148,7 +165,8 @@ public class DocxTemplateRenderer {
 
     private void renderParagraph(
             XWPFParagraph paragraph,
-            Map<String, Object> dataModel
+            Map<String, Object> dataModel,
+            boolean rtl
     ) throws IOException {
 
         List<TextNode> segment = new ArrayList<>();
@@ -193,6 +211,10 @@ public class DocxTemplateRenderer {
         }
 
         renderTextSegment(segment, dataModel);
+
+        if (rtl) {
+            applyRightToLeft(paragraph);
+        }
     }
 
     private void renderTextSegment(
@@ -418,4 +440,28 @@ public class DocxTemplateRenderer {
     }
 
 
+
+    private void applyRightToLeft(XWPFParagraph paragraph) {
+        CTPPr paragraphProperties = paragraph.getCTP().isSetPPr()
+                ? paragraph.getCTP().getPPr()
+                : paragraph.getCTP().addNewPPr();
+
+        if (!paragraphProperties.isSetBidi()) {
+            paragraphProperties.addNewBidi();
+        }
+
+        if (!paragraphProperties.isSetJc()) {
+            paragraphProperties.addNewJc();
+        }
+
+        paragraphProperties.getJc().setVal(STJc.RIGHT);
+
+        for (XWPFRun run : paragraph.getRuns()) {
+            CTRPr runProperties = run.getCTR().isSetRPr()
+                    ? run.getCTR().getRPr()
+                    : run.getCTR().addNewRPr();
+
+            runProperties.addNewRtl();
+        }
+    }
 }

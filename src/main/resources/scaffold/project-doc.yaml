@@ -57,6 +57,7 @@ templates:
 
   - name: installation-guide-fa-docx
     format: docx
+    direction: rtl
     template: project-doc/template/installation-guide.docx
     output: fa/installation-guide.docx
     data-files:
@@ -66,6 +67,7 @@ templates:
 
   - name: installation-guide-fa-pdf
     format: pdf
+    direction: rtl
     template: project-doc/template/installation-guide.docx
     output: fa/installation-guide.pdf
     data-files:
@@ -93,6 +95,7 @@ templates:
 
   - name: installation-guide-ar-docx
     format: docx
+    direction: rtl
     template: project-doc/template/installation-guide.docx
     output: ar/installation-guide.docx
     data-files:
@@ -102,6 +105,7 @@ templates:
 
   - name: installation-guide-ar-pdf
     format: pdf
+    direction: rtl
     template: project-doc/template/installation-guide.docx
     output: ar/installation-guide.pdf
     data-files:
@@ -129,6 +133,7 @@ templates:
 
   - name: installation-guide-he-docx
     format: docx
+    direction: rtl
     template: project-doc/template/installation-guide.docx
     output: he/installation-guide.docx
     data-files:
@@ -138,6 +143,7 @@ templates:
 
   - name: installation-guide-he-pdf
     format: pdf
+    direction: rtl
     template: project-doc/template/installation-guide.docx
     output: he/installation-guide.pdf
     data-files:

@@ -10,6 +10,7 @@ public class TemplateConfig {
     private String file;
     private String output;
     private List<String> dataFiles = new ArrayList<>();
+    private String direction = "ltr";
 
     public String getName() {
         return name;
@@ -57,6 +58,26 @@ public class TemplateConfig {
      * @return the configured template format
      * @throws IllegalArgumentException when the format is missing or unsupported
      */
+    public String getDirection() {
+        return direction;
+    }
+
+    public void setDirection(String direction) {
+        if (direction == null || direction.trim().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Template direction must be 'ltr' or 'rtl'.");
+        }
+
+        String normalized = direction.trim().toLowerCase(java.util.Locale.ROOT);
+        if (!"ltr".equals(normalized) && !"rtl".equals(normalized)) {
+            throw new IllegalArgumentException(
+                    "Unsupported template direction '" + direction
+                            + "'. Expected 'ltr' or 'rtl'.");
+        }
+
+        this.direction = normalized;
+    }
+
     public TemplateFormat getTemplateFormat() {
         return TemplateFormat.fromValue(format);
     }

@@ -108,6 +108,11 @@ public class ConfigYamlLoader {
             }
 
             template.setDataFiles(dataFiles);
+
+            if (values.containsKey("direction")) {
+                template.setDirection(
+                        requireString(values.get("direction"), "template direction"));
+            }
             templates.add(template);
         }
 

@@ -359,7 +359,8 @@ public class GenerateMojo extends AbstractMojo {
                 docxTemplateRenderer.render(
                         templateResult.getTemplateFile(),
                         templateResult.getOutputFile(),
-                        templateResult.getDataModel()
+                        templateResult.getDataModel(),
+                        templateResult.getConfiguration().getDirection()
                 );
                 break;
 
@@ -380,7 +381,8 @@ public class GenerateMojo extends AbstractMojo {
                     docxTemplateRenderer.render(
                             templateResult.getTemplateFile(),
                             temporaryDocx,
-                            templateResult.getDataModel()
+                            templateResult.getDataModel(),
+                            templateResult.getConfiguration().getDirection()
                     );
 
                     pdfTemplateRenderer.render(
