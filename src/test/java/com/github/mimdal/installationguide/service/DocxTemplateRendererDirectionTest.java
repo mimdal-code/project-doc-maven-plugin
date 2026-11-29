@@ -166,6 +166,46 @@ class DocxTemplateRendererDirectionTest {
         }
     }
 
+    @Test
+    void shouldApplyRightToLeftPropertiesInsideNestedTableCells() throws Exception {
+        Path template = createTemplateWithNestedTable();
+        Path output = temporaryDirectory.resolve("rtl-nested-table-output.docx");
+
+        new DocxTemplateRenderer().render(
+                template,
+                output,
+                Collections.emptyMap(),
+                "rtl"
+        );
+
+        try (XWPFDocument document =
+                     new XWPFDocument(Files.newInputStream(output))) {
+
+            XWPFTable outerTable = document.getTables().get(0);
+            XWPFTableCell outerCell =
+                    outerTable.getRow(0).getCell(0);
+            XWPFTable nestedTable = outerCell.getTables().get(0);
+            XWPFTableCell nestedCell =
+                    nestedTable.getRow(0).getCell(0);
+            XWPFParagraph paragraph = nestedCell.getParagraphs().get(0);
+
+            assertNotNull(paragraph.getCTP().getPPr());
+            assertNotNull(paragraph.getCTP().getPPr().getBidi());
+            assertNotNull(paragraph.getCTP().getPPr().getJc());
+            assertEquals(
+                    STJc.RIGHT,
+                    paragraph.getCTP().getPPr().getJc().getVal()
+            );
+
+            assertNotNull(paragraph.getRuns().get(0).getCTR().getRPr());
+            assertFalse(
+                    paragraph.getRuns().get(0)
+                            .getCTR().getRPr()
+                            .getRtlList().isEmpty()
+            );
+        }
+    }
+
     private Path createTemplateWithHeaderAndFooter() throws Exception {
         Path template = temporaryDirectory.resolve("header-footer-template.docx");
 
@@ -191,6 +231,37 @@ class DocxTemplateRendererDirectionTest {
 
 
 
+
+    private Path createTemplateWithNestedTable() throws Exception {
+        Path template = temporaryDirectory.resolve("nested-table-template.docx");
+
+        try (XWPFDocument document = new XWPFDocument()) {
+            XWPFTable outerTable = document.createTable();
+            XWPFTableCell outerCell =
+                    outerTable.getRow(0).getCell(0);
+
+            XWPFTable nestedTable = outerCell.insertNewTbl(
+                    outerCell.getParagraphs().get(0).getCTP().newCursor()
+            );
+
+            XWPFTableRow nestedRow = nestedTable.createRow();
+
+            if (nestedRow.getTableCells().isEmpty()) {
+                nestedRow.addNewTableCell();
+            }
+
+            nestedRow.getCell(0)
+                    .getParagraphs().get(0)
+                    .createRun()
+                    .setText("Nested table direction test");
+
+            try (OutputStream output = Files.newOutputStream(template)) {
+                document.write(output);
+            }
+        }
+
+        return template;
+    }
 
     private Path createTemplate() throws Exception {
         Path template = temporaryDirectory.resolve("template.docx");
