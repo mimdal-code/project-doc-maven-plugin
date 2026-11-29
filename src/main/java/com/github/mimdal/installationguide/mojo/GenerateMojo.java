@@ -1,5 +1,6 @@
 package com.github.mimdal.installationguide.mojo;
 
+import com.github.mimdal.installationguide.model.ProjectDocConfig;
 import com.github.mimdal.installationguide.model.TemplateConfig;
 import com.github.mimdal.installationguide.service.*;
 import freemarker.template.TemplateException;
@@ -9,6 +10,8 @@ import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.List;
 
 //noinspection unused
@@ -21,13 +24,14 @@ public class GenerateMojo extends AbstractMojo {
     @Parameter(defaultValue = "${project.basedir}", readonly = true, required = true)
     private File projectDirectory;
 
-    @Parameter(
-            defaultValue = "${project.build.directory}/project-doc",
-            required = true
-    )
+    @Parameter(property = "projectDoc.configFile", required = true)
+    private File configFile;
+
+    @Parameter(defaultValue = "${project.build.directory}/project-doc")
+    private File defaultOutputDirectory;
+
     private File outputDirectory;
 
-    @Parameter
     private List<TemplateConfig> templates;
 
     @Parameter(
@@ -41,6 +45,8 @@ public class GenerateMojo extends AbstractMojo {
             defaultValue = "false"
     )
     private boolean failOnError;
+
+    private final ConfigYamlLoader configYamlLoader = new ConfigYamlLoader();
 
     private final YamlDataLoader yamlDataLoader = new YamlDataLoader();
 
@@ -57,7 +63,15 @@ public class GenerateMojo extends AbstractMojo {
             return;
         }
 
-        getLog().info("Installation Guide Maven Plugin");
+        getLog().info("Project Documentation Maven Plugin");
+
+        ProjectDocConfig projectDocConfig = loadConfiguration();
+
+        templates = projectDocConfig.getTemplates();
+        outputDirectory = resolveOutputDirectory(
+                projectDocConfig.getOutputDirectory()
+        );
+
         getLog().info("Validating configuration...");
 
         ValidationResult validationResult = configurationValidator.validate(
@@ -140,6 +154,68 @@ public class GenerateMojo extends AbstractMojo {
                     "Installation guide generation completed successfully."
             );
         }
+    }
+
+    private ProjectDocConfig loadConfiguration()
+            throws MojoExecutionException {
+
+        if (projectDirectory == null) {
+            throw new MojoExecutionException(
+                    "Maven project directory is unavailable."
+            );
+        }
+
+        if (configFile == null) {
+            throw new MojoExecutionException(
+                    "The configFile parameter is required. "
+                            + "Configure projectDoc.configFile in the plugin."
+            );
+        }
+
+        Path configPath = configFile.toPath();
+
+        if (!configPath.isAbsolute()) {
+            configPath = projectDirectory.toPath().resolve(configPath);
+        }
+
+        configPath = configPath.toAbsolutePath().normalize();
+
+        getLog().info("Configuration file: " + configPath);
+
+        try {
+            return configYamlLoader.load(configPath);
+        } catch (IOException | RuntimeException exception) {
+            throw new MojoExecutionException(
+                    "Unable to load project documentation configuration: "
+                            + configPath,
+                    exception
+            );
+        }
+    }
+
+    private File resolveOutputDirectory(String configuredOutputDirectory)
+            throws MojoExecutionException {
+
+        if (configuredOutputDirectory == null
+                || configuredOutputDirectory.trim().isEmpty()) {
+
+            if (defaultOutputDirectory == null) {
+                throw new MojoExecutionException(
+                        "No output directory is configured and Maven's "
+                                + "default build directory is unavailable."
+                );
+            }
+
+            return defaultOutputDirectory;
+        }
+
+        Path outputPath = Path.of(configuredOutputDirectory);
+
+        if (!outputPath.isAbsolute()) {
+            outputPath = projectDirectory.toPath().resolve(outputPath);
+        }
+
+        return outputPath.toAbsolutePath().normalize().toFile();
     }
 
     private void reportValidation(ValidationResult result) {
