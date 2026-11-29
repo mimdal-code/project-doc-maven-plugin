@@ -36,11 +36,10 @@ class TemplateConfigTest {
     @Test
     void rejectsUnsupportedFormat() {
         TemplateConfig config = new TemplateConfig();
-        config.setFormat("word");
 
         assertThrows(
                 IllegalArgumentException.class,
-                config::getTemplateFormat
+                () -> config.setFormat("word")
         );
     }
 }

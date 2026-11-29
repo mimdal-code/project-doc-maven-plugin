@@ -24,7 +24,7 @@ public class TemplateConfig {
     }
 
     public void setFormat(String format) {
-        this.format = format;
+        this.format = TemplateFormat.fromValue(format).getValue();
     }
 
     public String getFile() {
