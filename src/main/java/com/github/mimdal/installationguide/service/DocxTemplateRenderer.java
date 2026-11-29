@@ -9,6 +9,8 @@ import org.apache.poi.xwpf.usermodel.XWPFParagraph;
 import org.apache.poi.xwpf.usermodel.XWPFRun;
 import org.apache.poi.xwpf.usermodel.XWPFTable;
 import org.apache.poi.xwpf.usermodel.XWPFTableCell;
+import org.apache.xmlbeans.XmlCursor;
+import org.openxmlformats.schemas.wordprocessingml.x2006.main.CTText;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -149,38 +151,73 @@ public class DocxTemplateRenderer {
             Map<String, Object> dataModel
     ) throws IOException {
 
-        List<XWPFRun> runs = paragraph.getRuns();
+        List<TextNode> segment = new ArrayList<>();
 
-        if (runs.isEmpty()) {
+        for (XWPFRun run : paragraph.getRuns()) {
+            try (XmlCursor cursor = run.getCTR().newCursor()) {
+                if (!cursor.toFirstChild()) {
+                    continue;
+                }
+
+                do {
+                    javax.xml.namespace.QName name = cursor.getName();
+                    String localName = name == null
+                            ? null
+                            : name.getLocalPart();
+
+                    if ("rPr".equals(localName)) {
+                        continue;
+                    }
+
+                    if ("t".equals(localName)) {
+                        Object object = cursor.getObject();
+
+                        if (!(object instanceof CTText)) {
+                            throw new IOException(
+                                    "Unable to access DOCX text element."
+                            );
+                        }
+
+                        CTText textNode = (CTText) object;
+
+                        segment.add(new TextNode(
+                                textNode,
+                                textNode.getStringValue()
+                        ));
+                    } else {
+                        renderTextSegment(segment, dataModel);
+                        segment.clear();
+                    }
+                } while (cursor.toNextSibling());
+            }
+        }
+
+        renderTextSegment(segment, dataModel);
+    }
+
+    private void renderTextSegment(
+            List<TextNode> nodes,
+            Map<String, Object> dataModel
+    ) throws IOException {
+
+        if (nodes.isEmpty()) {
             return;
         }
 
-        List<String> runTexts = new ArrayList<>();
-        StringBuilder paragraphText = new StringBuilder();
+        StringBuilder text = new StringBuilder();
 
-        for (XWPFRun run : runs) {
-            String text = run.getText(0);
-
-            if (text == null) {
-                text = "";
-            }
-
-            runTexts.add(text);
-            paragraphText.append(text);
+        for (TextNode node : nodes) {
+            text.append(node.text);
         }
 
-        String originalText = paragraphText.toString();
-        Matcher matcher = PLACEHOLDER.matcher(originalText);
-
+        Matcher matcher = PLACEHOLDER.matcher(text.toString());
         List<Replacement> replacements = new ArrayList<>();
 
         while (matcher.find()) {
             String expression = matcher.group(1).trim();
 
             if (expression.isEmpty()) {
-                throw new IOException(
-                        "Empty placeholder in DOCX paragraph."
-                );
+                throw new IOException("Empty placeholder in DOCX paragraph.");
             }
 
             Object value = resolveValue(expression, dataModel);
@@ -203,87 +240,73 @@ public class DocxTemplateRenderer {
             return;
         }
 
+        List<String> nodeTexts = new ArrayList<>();
+
+        for (TextNode node : nodes) {
+            nodeTexts.add(node.text);
+        }
+
         for (int i = replacements.size() - 1; i >= 0; i--) {
             Replacement replacement = replacements.get(i);
 
-            replaceAcrossRuns(
-                    runs,
-                    runTexts,
-                    replacement.start,
-                    replacement.end,
-                    replacement.value
-            );
-        }
+            Position startPosition = locate(nodeTexts, replacement.start, true);
+            Position endPosition = locate(nodeTexts, replacement.end, false);
 
-        for (int i = 0; i < runs.size(); i++) {
-            XWPFRun run = runs.get(i);
-            String text = runTexts.get(i);
+            if (startPosition.runIndex == endPosition.runIndex) {
+                String value = nodeTexts.get(startPosition.runIndex);
 
-            run.setText(text, 0);
-        }
-    }
+                nodeTexts.set(
+                        startPosition.runIndex,
+                        value.substring(0, startPosition.offset)
+                                + replacement.value
+                                + value.substring(endPosition.offset)
+                );
+                continue;
+            }
 
-    private void replaceAcrossRuns(
-            List<XWPFRun> runs,
-            List<String> runTexts,
-            int start,
-            int end,
-            String replacement
-    ) {
+            String first = nodeTexts.get(startPosition.runIndex);
+            String last = nodeTexts.get(endPosition.runIndex);
 
-        Position startPosition = locate(runTexts, start, true);
-        Position endPosition = locate(runTexts, end, false);
-
-        if (startPosition.runIndex == endPosition.runIndex) {
-            String text = runTexts.get(startPosition.runIndex);
-
-            runTexts.set(
+            nodeTexts.set(
                     startPosition.runIndex,
-                    text.substring(0, startPosition.offset)
-                            + replacement
-                            + text.substring(endPosition.offset)
+                    first.substring(0, startPosition.offset)
+                            + replacement.value
             );
 
-            return;
+            for (int j = startPosition.runIndex + 1;
+                 j < endPosition.runIndex;
+                 j++) {
+                nodeTexts.set(j, "");
+            }
+
+            nodeTexts.set(
+                    endPosition.runIndex,
+                    last.substring(endPosition.offset)
+            );
         }
 
-        String firstText = runTexts.get(startPosition.runIndex);
-        String lastText = runTexts.get(endPosition.runIndex);
-
-        runTexts.set(
-                startPosition.runIndex,
-                firstText.substring(0, startPosition.offset) + replacement
-        );
-
-        for (int i = startPosition.runIndex + 1;
-             i < endPosition.runIndex;
-             i++) {
-            runTexts.set(i, "");
+        for (int i = 0; i < nodes.size(); i++) {
+            nodes.get(i).node.setStringValue(nodeTexts.get(i));
         }
-
-        runTexts.set(
-                endPosition.runIndex,
-                lastText.substring(endPosition.offset)
-        );
     }
 
     private Position locate(
-            List<String> runTexts,
+            List<String> texts,
             int absoluteOffset,
-            boolean preferNextRun
+            boolean preferNextNode
     ) {
 
         int remaining = absoluteOffset;
 
-        for (int i = 0; i < runTexts.size(); i++) {
-            int length = runTexts.get(i).length();
+        for (int i = 0; i < texts.size(); i++) {
+            int length = texts.get(i).length();
 
             if (remaining < length) {
                 return new Position(i, remaining);
             }
 
             if (remaining == length) {
-                if (preferNextRun && i + 1 < runTexts.size()) {
+                if (preferNextNode && i + 1 < texts.size()) {
                     return new Position(i + 1, 0);
                 }
 
@@ -293,12 +316,41 @@ public class DocxTemplateRenderer {
             remaining -= length;
         }
 
-        int lastIndex = runTexts.size() - 1;
+        int lastIndex = texts.size() - 1;
 
-        return new Position(
-                lastIndex,
-                runTexts.get(lastIndex).length()
-        );
+        return new Position(lastIndex, texts.get(lastIndex).length());
+    }
+
+    private static final class TextNode {
+        private final CTText node;
+        private final String text;
+
+        private TextNode(CTText node, String text) {
+            this.node = node;
+            this.text = text == null ? "" : text;
+        }
+    }
+
+    private static final class Position {
+        private final int runIndex;
+        private final int offset;
+
+        private Position(int runIndex, int offset) {
+            this.runIndex = runIndex;
+            this.offset = offset;
+        }
+    }
+
+    private static final class Replacement {
+        private final int start;
+        private final int end;
+        private final String value;
+
+        private Replacement(int start, int end, String value) {
+            this.start = start;
+            this.end = end;
+            this.value = value;
+        }
     }
 
     private Object resolveValue(
@@ -347,27 +399,5 @@ public class DocxTemplateRenderer {
         }
     }
 
-    private static final class Position {
 
-        private final int runIndex;
-        private final int offset;
-
-        private Position(int runIndex, int offset) {
-            this.runIndex = runIndex;
-            this.offset = offset;
-        }
-    }
-
-    private static final class Replacement {
-
-        private final int start;
-        private final int end;
-        private final String value;
-
-        private Replacement(int start, int end, String value) {
-            this.start = start;
-            this.end = end;
-            this.value = value;
-        }
-    }
 }

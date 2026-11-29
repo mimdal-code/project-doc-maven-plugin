@@ -338,4 +338,112 @@ class DocxTemplateRendererTest {
     }
 
 
+
+    @Test
+    void shouldPreserveTabsAndLineBreaksOutsidePlaceholders()
+            throws Exception {
+
+        Path template = createTemplate(document -> {
+            XWPFParagraph paragraph = document.createParagraph();
+
+            paragraph.createRun().setText("Title: ${main.title}");
+
+            XWPFRun tabRun = paragraph.createRun();
+            tabRun.addTab();
+
+            paragraph.createRun().setText("After tab");
+
+            XWPFRun breakRun = paragraph.createRun();
+            breakRun.addBreak();
+
+            paragraph.createRun().setText("After break");
+        });
+
+        Path output = temporaryDirectory.resolve("preserved-layout.docx");
+
+        renderer.render(template, output, dataModel("Maven"));
+
+        try (InputStream input = Files.newInputStream(output);
+             XWPFDocument document = new XWPFDocument(input)) {
+
+            XWPFParagraph paragraph = document.getParagraphs().get(0);
+
+            assertEquals(
+                    "Title: Maven\tAfter tab\nAfter break",
+                    paragraph.getText()
+            );
+
+            assertTrue(
+                    paragraph.getRuns().stream()
+                            .anyMatch(run -> run.getCTR().sizeOfTabArray() > 0),
+                    "The original tab element should be preserved"
+            );
+
+            assertTrue(
+                    paragraph.getRuns().stream()
+                            .anyMatch(run -> run.getCTR().sizeOfBrArray() > 0),
+                    "The original line break element should be preserved"
+            );
+        }
+    }
+
+
+
+    @Test
+    void shouldReplacePlaceholderAcrossMultipleTextNodesInOneRun()
+            throws Exception {
+
+        Path template = createTemplate(document -> {
+            XWPFParagraph paragraph = document.createParagraph();
+            XWPFRun run = paragraph.createRun();
+
+            run.setText("Value: ${main.", 0);
+            run.setText("ti", 1);
+            run.setText("tle}", 2);
+            run.setText("!", 3);
+        });
+
+        Path output = temporaryDirectory.resolve("multiple-text-nodes.docx");
+
+        renderer.render(template, output, dataModel("Maven"));
+
+        try (InputStream input = Files.newInputStream(output);
+             XWPFDocument document = new XWPFDocument(input)) {
+
+            assertEquals(
+                    "Value: Maven!",
+                    document.getParagraphs().get(0).getText()
+            );
+        }
+    }
+
+
+
+    @Test
+    void shouldNotReplacePlaceholderAcrossTabBoundary() throws Exception {
+
+        Path template = createTemplate(document -> {
+            XWPFParagraph paragraph = document.createParagraph();
+            paragraph.createRun().setText("${main.");
+            paragraph.createRun().addTab();
+            paragraph.createRun().setText("title}");
+        });
+
+        Path output = temporaryDirectory.resolve("tab-boundary.docx");
+
+        renderer.render(template, output, dataModel("Maven"));
+
+        try (InputStream input = Files.newInputStream(output);
+             XWPFDocument document = new XWPFDocument(input)) {
+
+            XWPFParagraph paragraph = document.getParagraphs().get(0);
+
+            assertTrue(paragraph.getText().contains("${main."));
+            assertTrue(paragraph.getText().contains("title}"));
+            assertTrue(paragraph.getRuns().stream()
+                    .anyMatch(run -> run.getCTR().sizeOfTabArray() > 0));
+        }
+    }
+
+
 }
