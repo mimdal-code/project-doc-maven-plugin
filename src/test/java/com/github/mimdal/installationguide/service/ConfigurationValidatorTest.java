@@ -102,6 +102,7 @@ class ConfigurationValidatorTest {
     private TemplateConfig configuration(String templatePath, String yamlPath) {
         TemplateConfig template = new TemplateConfig();
         template.setName("guide");
+        template.setFormat("html");
         template.setFile(templatePath);
         template.setOutput("guide.html");
         template.setDataFiles(Collections.singletonList(yamlPath));

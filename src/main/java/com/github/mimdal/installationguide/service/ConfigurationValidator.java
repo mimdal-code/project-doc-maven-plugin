@@ -1,6 +1,7 @@
 package com.github.mimdal.installationguide.service;
 
 import com.github.mimdal.installationguide.model.TemplateConfig;
+import com.github.mimdal.installationguide.model.TemplateFormat;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -65,8 +66,26 @@ public class ConfigurationValidator {
                     );
             result.getTemplates().add(template);
 
+            TemplateFormat format = null;
+            try {
+                format = configuration.getTemplateFormat();
+            } catch (IllegalArgumentException exception) {
+                addTemplateError(
+                        template,
+                        "Template format",
+                        exception.getMessage(),
+                        "Configure one of the supported formats: "
+                                + TemplateFormat.supportedValues() + "."
+                );
+            }
+
             validateTemplateName(template, configuration);
-            validateTemplateFile(template, baseDirectory, configuration.getFile());
+            validateTemplateFile(
+                    template,
+                    baseDirectory,
+                    configuration.getFile(),
+                    format
+            );
             validateDataFiles(template, baseDirectory, configuration.getDataFiles());
             validateOutputFile(
                     template,
@@ -165,7 +184,8 @@ public class ConfigurationValidator {
     private void validateTemplateFile(
             ValidationResult.TemplateResult result,
             Path projectDirectory,
-            String configuredFile
+            String configuredFile,
+            TemplateFormat format
     ) {
         Path file = resolveInputFile(
                 result,
@@ -177,8 +197,15 @@ public class ConfigurationValidator {
             return;
         }
 
+        String description = "Template file";
+        if (format != null) {
+            description = format.isTextTemplate()
+                    ? "FreeMarker template"
+                    : "DOCX template";
+        }
+
         result.setTemplateFile(file);
-        validateReadableFile(result, file, "Template file", "FreeMarker template");
+        validateReadableFile(result, file, "Template file", description);
     }
 
     private void validateDataFiles(
