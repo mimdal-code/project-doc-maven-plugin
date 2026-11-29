@@ -368,6 +368,8 @@ public class GenerateMojo extends AbstractMojo {
                 Path temporaryDirectory =
                         outputFile.toAbsolutePath().getParent();
 
+                Files.createDirectories(temporaryDirectory);
+
                 Path temporaryDocx = Files.createTempFile(
                         temporaryDirectory,
                         "project-doc-",
