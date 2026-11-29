@@ -205,7 +205,41 @@ public class ConfigurationValidator {
         }
 
         result.setTemplateFile(file);
-        validateReadableFile(result, file, "Template file", description);
+
+        boolean readable = validateReadableFile(
+                result, file, "Template file", description
+        );
+
+        if (readable && format != null) {
+            validateTemplateExtension(result, file, format);
+        }
+    }
+
+    private void validateTemplateExtension(
+            ValidationResult.TemplateResult result,
+            Path file,
+            TemplateFormat format
+    ) {
+        String fileName = file.getFileName().toString().toLowerCase(
+                java.util.Locale.ROOT
+        );
+
+        String expectedExtension = format.isTextTemplate()
+                ? ".tmpl"
+                : ".docx";
+
+        if (!fileName.endsWith(expectedExtension)) {
+            addTemplateError(
+                    result,
+                    "Template format",
+                    "Template '" + result.getName()
+                            + "' uses format '" + format.getValue()
+                            + "' but its file has an incompatible extension: "
+                            + file.getFileName(),
+                    "Use a template file ending in " + expectedExtension
+                            + " for format '" + format.getValue() + "'."
+            );
+        }
     }
 
     private void validateDataFiles(
