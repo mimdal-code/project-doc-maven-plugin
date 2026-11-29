@@ -7,9 +7,11 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.charset.StandardCharsets;
 import java.io.InputStream;
 import java.nio.file.Files;
+import java.io.IOException;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ScaffoldGeneratorTest {
@@ -88,5 +90,36 @@ class ScaffoldGeneratorTest {
             );
         }
     }
+
+
+    @Test
+    void shouldRejectProjectDocPathWhenItIsAFile() throws Exception {
+        Path scaffoldRoot = temporaryDirectory.resolve("project-doc");
+        Files.writeString(scaffoldRoot, "not a directory", StandardCharsets.UTF_8);
+
+        IOException exception = assertThrows(
+                IOException.class,
+                () -> new ScaffoldGenerator().generate(temporaryDirectory)
+        );
+
+        assertTrue(exception.getMessage().contains(
+                "Scaffold directory exists but is not a directory"));
+    }
+
+    @Test
+    void shouldRejectParentPathWhenItIsAFile() throws Exception {
+        Path templateDirectory = temporaryDirectory.resolve("project-doc/template");
+        Files.createDirectories(temporaryDirectory.resolve("project-doc"));
+        Files.writeString(templateDirectory, "not a directory", StandardCharsets.UTF_8);
+
+        IOException exception = assertThrows(
+                IOException.class,
+                () -> new ScaffoldGenerator().generate(temporaryDirectory)
+        );
+
+        assertTrue(exception.getMessage().contains(
+                "Scaffold parent path exists but is not a directory"));
+    }
+
 
 }

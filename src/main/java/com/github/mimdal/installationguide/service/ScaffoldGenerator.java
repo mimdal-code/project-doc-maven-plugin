@@ -41,6 +41,12 @@ public class ScaffoldGenerator {
         Path targetRoot = projectDirectory.toAbsolutePath().normalize()
                 .resolve("project-doc");
 
+        if (Files.exists(targetRoot) && !Files.isDirectory(targetRoot)) {
+            throw new IOException(
+                    "Scaffold directory exists but is not a directory: " + targetRoot
+            );
+        }
+
         int created = 0;
         int skipped = 0;
 
@@ -60,7 +66,13 @@ public class ScaffoldGenerator {
                 continue;
             }
 
-            Files.createDirectories(target.getParent());
+            Path parent = target.getParent();
+            if (Files.exists(parent) && !Files.isDirectory(parent)) {
+                throw new IOException(
+                        "Scaffold parent path exists but is not a directory: " + parent
+                );
+            }
+            Files.createDirectories(parent);
 
             if ("template/installation-guide.docx".equals(relativeFile)) {
                 try (XWPFDocument document = new XWPFDocument()) {
