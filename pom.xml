@@ -60,6 +60,7 @@
         <snakeyaml.version>2.4</snakeyaml.version>
         <freemarker.version>2.3.35</freemarker.version>
         <apache.poi.version>5.5.1</apache.poi.version>
+    <docx4j.version>17.3.6</docx4j.version>
         <plexus-utils.version>3.6.1</plexus-utils.version>
         <junit.version>5.11.4</junit.version>
 
@@ -120,6 +121,18 @@
             <groupId>org.apache.poi</groupId>
             <artifactId>poi-ooxml</artifactId>
             <version>${apache.poi.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.docx4j</groupId>
+            <artifactId>docx4j-JAXB-ReferenceImpl</artifactId>
+            <version>${docx4j.version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.docx4j</groupId>
+            <artifactId>docx4j-export-fo</artifactId>
+            <version>${docx4j.version}</version>
         </dependency>
 
         <!-- Unit Testing -->
