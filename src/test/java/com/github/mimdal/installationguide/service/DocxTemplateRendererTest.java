@@ -1,0 +1,224 @@
+package com.github.mimdal.installationguide.service;
+
+import org.apache.poi.xwpf.usermodel.XWPFDocument;
+import org.apache.poi.xwpf.usermodel.XWPFParagraph;
+import org.apache.poi.xwpf.usermodel.XWPFRun;
+import org.apache.poi.xwpf.usermodel.XWPFTable;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class DocxTemplateRendererTest {
+
+    @TempDir
+    Path temporaryDirectory;
+
+    private DocxTemplateRenderer renderer;
+
+    @BeforeEach
+    void setUp() {
+        renderer = new DocxTemplateRenderer();
+    }
+
+    @Test
+    void shouldReplacePlaceholderInParagraph() throws Exception {
+
+        Path template = createTemplate(document -> {
+            XWPFParagraph paragraph = document.createParagraph();
+            paragraph.createRun().setText("Hello ${main.title}!");
+        });
+
+        Path output = temporaryDirectory.resolve("output.docx");
+
+        renderer.render(template, output, dataModel("Maven"));
+
+        try (InputStream input = Files.newInputStream(output);
+             XWPFDocument document = new XWPFDocument(input)) {
+
+            assertEquals(
+                    "Hello Maven!",
+                    document.getParagraphs().get(0).getText()
+            );
+        }
+    }
+
+    @Test
+    void shouldReplacePlaceholderSplitAcrossRuns() throws Exception {
+
+        Path template = createTemplate(document -> {
+            XWPFParagraph paragraph = document.createParagraph();
+
+            paragraph.createRun().setText("Hello ${main.");
+            paragraph.createRun().setText("title}!");
+        });
+
+        Path output = temporaryDirectory.resolve("split.docx");
+
+        renderer.render(template, output, dataModel("Maven"));
+
+        try (InputStream input = Files.newInputStream(output);
+             XWPFDocument document = new XWPFDocument(input)) {
+
+            assertEquals(
+                    "Hello Maven!",
+                    document.getParagraphs().get(0).getText()
+            );
+        }
+    }
+
+    @Test
+    void shouldReplacePlaceholderInsideTableCell() throws Exception {
+
+        Path template = createTemplate(document -> {
+            XWPFTable table = document.createTable();
+
+            table.getRow(0)
+                    .getCell(0)
+                    .getParagraphs()
+                    .get(0)
+                    .createRun()
+                    .setText("${main.title}");
+        });
+
+        Path output = temporaryDirectory.resolve("table.docx");
+
+        renderer.render(template, output, dataModel("Maven"));
+
+        try (InputStream input = Files.newInputStream(output);
+             XWPFDocument document = new XWPFDocument(input)) {
+
+            assertEquals(
+                    "Maven",
+                    document.getTables()
+                            .get(0)
+                            .getRow(0)
+                            .getCell(0)
+                            .getText()
+            );
+        }
+    }
+
+    @Test
+    void shouldResolveNestedMapValues() throws Exception {
+
+        Path template = createTemplate(document -> {
+            document.createParagraph()
+                    .createRun()
+                    .setText("${main.metadata.version}");
+        });
+
+        Map<String, Object> metadata = new HashMap<>();
+        metadata.put("version", "4.0.1");
+
+        Map<String, Object> main = new HashMap<>();
+        main.put("metadata", metadata);
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("main", main);
+
+        Path output = temporaryDirectory.resolve("nested.docx");
+
+        renderer.render(template, output, data);
+
+        try (InputStream input = Files.newInputStream(output);
+             XWPFDocument document = new XWPFDocument(input)) {
+
+            assertEquals(
+                    "4.0.1",
+                    document.getParagraphs().get(0).getText()
+            );
+        }
+    }
+
+    @Test
+    void shouldFailWhenPlaceholderCannotBeResolved() throws Exception {
+
+        Path template = createTemplate(document -> {
+            document.createParagraph()
+                    .createRun()
+                    .setText("${main.missing}");
+        });
+
+        Path output = temporaryDirectory.resolve("unresolved.docx");
+
+        IOException exception = assertThrows(
+                IOException.class,
+                () -> renderer.render(template, output, dataModel("Maven"))
+        );
+
+        assertTrue(
+                exception.getMessage().contains("${main.missing}")
+        );
+        assertTrue(Files.notExists(output));
+    }
+
+    @Test
+    void shouldPreserveExistingOutputWhenRenderingFails() throws Exception {
+
+        Path template = createTemplate(document -> {
+            document.createParagraph()
+                    .createRun()
+                    .setText("${main.missing}");
+        });
+
+        Path output = temporaryDirectory.resolve("existing.docx");
+        byte[] previousContent = "previous output".getBytes(
+                java.nio.charset.StandardCharsets.UTF_8
+        );
+
+        Files.write(output, previousContent);
+
+        assertThrows(
+                IOException.class,
+                () -> renderer.render(template, output, dataModel("Maven"))
+        );
+
+        assertTrue(java.util.Arrays.equals(
+                previousContent,
+                Files.readAllBytes(output)
+        ));
+    }
+
+    private Map<String, Object> dataModel(String title) {
+        Map<String, Object> main = new HashMap<>();
+        main.put("title", title);
+
+        Map<String, Object> data = new HashMap<>();
+        data.put("main", main);
+
+        return data;
+    }
+
+    private Path createTemplate(DocumentWriter writer) throws Exception {
+
+        Path file = temporaryDirectory.resolve(
+                "template-" + System.nanoTime() + ".docx"
+        );
+
+        try (XWPFDocument document = new XWPFDocument()) {
+            writer.write(document);
+
+            try (java.io.OutputStream output = Files.newOutputStream(file)) {
+                document.write(output);
+            }
+        }
+
+        return file;
+    }
+
+    @FunctionalInterface
+    private interface DocumentWriter {
+        void write(XWPFDocument document) throws Exception;
+    }
+}
