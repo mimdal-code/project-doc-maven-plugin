@@ -59,6 +59,7 @@
 
         <snakeyaml.version>2.4</snakeyaml.version>
         <freemarker.version>2.3.35</freemarker.version>
+        <apache.poi.version>5.5.1</apache.poi.version>
         <plexus-utils.version>3.6.1</plexus-utils.version>
         <junit.version>5.11.4</junit.version>
 
@@ -112,6 +113,13 @@
             <groupId>org.freemarker</groupId>
             <artifactId>freemarker</artifactId>
             <version>${freemarker.version}</version>
+        </dependency>
+
+        <!-- Microsoft Word DOCX Processing -->
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>${apache.poi.version}</version>
         </dependency>
 
         <!-- Unit Testing -->
