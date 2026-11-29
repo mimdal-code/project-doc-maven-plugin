@@ -12,6 +12,7 @@ import org.apache.maven.plugins.annotations.Parameter;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -55,6 +56,9 @@ public class GenerateMojo extends AbstractMojo {
 
     private final DocxTemplateRenderer docxTemplateRenderer =
             new DocxTemplateRenderer();
+
+    private final PdfTemplateRenderer pdfTemplateRenderer =
+            new PdfTemplateRenderer();
 
     private final ConfigurationValidator configurationValidator =
             new ConfigurationValidator(yamlDataLoader);
@@ -359,10 +363,33 @@ public class GenerateMojo extends AbstractMojo {
                 );
                 break;
 
-            case PDF:
-                throw new UnsupportedOperationException(
-                        "PDF rendering is not implemented yet."
+            case PDF: {
+                Path outputFile = templateResult.getOutputFile();
+                Path temporaryDirectory =
+                        outputFile.toAbsolutePath().getParent();
+
+                Path temporaryDocx = Files.createTempFile(
+                        temporaryDirectory,
+                        "project-doc-",
+                        ".docx"
                 );
+
+                try {
+                    docxTemplateRenderer.render(
+                            templateResult.getTemplateFile(),
+                            temporaryDocx,
+                            templateResult.getDataModel()
+                    );
+
+                    pdfTemplateRenderer.render(
+                            temporaryDocx,
+                            outputFile
+                    );
+                } finally {
+                    Files.deleteIfExists(temporaryDocx);
+                }
+                break;
+            }
 
             default:
                 throw new IllegalArgumentException(
