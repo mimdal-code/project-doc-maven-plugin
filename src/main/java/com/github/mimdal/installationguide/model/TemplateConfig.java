@@ -6,6 +6,7 @@ import java.util.List;
 public class TemplateConfig {
 
     private String name;
+    private String format;
     private String file;
     private String output;
     private List<String> dataFiles = new ArrayList<>();
@@ -16,6 +17,14 @@ public class TemplateConfig {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getFormat() {
+        return format;
+    }
+
+    public void setFormat(String format) {
+        this.format = format;
     }
 
     public String getFile() {

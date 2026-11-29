@@ -38,3 +38,4 @@ out/
 /bootstrap
 /dependencies.xml
 .java-version
+task.sh
