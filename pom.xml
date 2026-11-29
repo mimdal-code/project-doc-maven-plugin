@@ -143,7 +143,7 @@
                 <artifactId>maven-plugin-plugin</artifactId>
                 <version>${maven.plugin.plugin.version}</version>
                 <configuration>
-                    <goalPrefix>installation-guide</goalPrefix>
+                    <goalPrefix>project-doc</goalPrefix>
                 </configuration>
                 <executions>
                     <execution>

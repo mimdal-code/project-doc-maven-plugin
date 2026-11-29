@@ -35,13 +35,13 @@ public class GenerateMojo extends AbstractMojo {
     private List<TemplateConfig> templates;
 
     @Parameter(
-            property = "installationGuide.skip",
+            property = "projectDoc.skip",
             defaultValue = "false"
     )
     private boolean skip;
 
     @Parameter(
-            property = "installationGuide.failOnError",
+            property = "projectDoc.failOnError",
             defaultValue = "false"
     )
     private boolean failOnError;
