@@ -1,0 +1,39 @@
+# ${main.document.title}
+
+${main.document.subtitle}
+
+**Version:** ${main.document.version}
+
+## ${main.environment.heading}
+
+${main.environment.description}
+
+## ${vault.vault.heading}
+
+${vault.vault.intro}
+
+<#list vault.vault.groups as group>
+### ${group.heading}
+
+<#list group.items as item>
+- **${item.label}:** `${item.key}`
+</#list>
+
+<#if group.footnote??>
+${group.footnote}
+</#if>
+</#list>
+
+## ${properties.properties.heading}
+
+${properties.properties.description}
+
+<#list properties.properties.sections as section>
+### ${section.heading}
+
+| Property | Example value | Description |
+|---|---|---|
+<#list section.items as item>
+| `${item.name}` | `${item.value}` | ${item.description} |
+</#list>
+</#list>

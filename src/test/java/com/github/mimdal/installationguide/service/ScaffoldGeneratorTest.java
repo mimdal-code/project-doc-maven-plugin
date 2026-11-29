@@ -23,11 +23,16 @@ class ScaffoldGeneratorTest {
         Path root = temporaryDirectory.resolve("project-doc");
 
         assertEquals(root, result.getDirectory());
-        assertEquals(4, result.getCreated());
+        assertEquals(7, result.getCreated());
         assertEquals(0, result.getSkipped());
 
+        assertTrue(Files.isRegularFile(root.resolve("project-doc.yaml")));
+        assertTrue(Files.isRegularFile(
+                root.resolve("template/installation-guide.md.tmpl")));
         assertTrue(Files.isRegularFile(
                 root.resolve("template/installation-guide.html.tmpl")));
+        assertTrue(Files.isRegularFile(
+                root.resolve("template/installation-guide.docx")));
         assertTrue(Files.isRegularFile(root.resolve("data/doc-main.yaml")));
         assertTrue(Files.isRegularFile(root.resolve("data/doc-vault.yaml")));
         assertTrue(Files.isRegularFile(root.resolve("data/doc-properties.yaml")));
@@ -43,7 +48,7 @@ class ScaffoldGeneratorTest {
         ScaffoldGenerator.Result result =
                 new ScaffoldGenerator().generate(temporaryDirectory);
 
-        assertEquals(3, result.getCreated());
+        assertEquals(6, result.getCreated());
         assertEquals(1, result.getSkipped());
         assertEquals(
                 "custom: true",
@@ -59,9 +64,9 @@ class ScaffoldGeneratorTest {
         ScaffoldGenerator.Result first = generator.generate(temporaryDirectory);
         ScaffoldGenerator.Result second = generator.generate(temporaryDirectory);
 
-        assertEquals(4, first.getCreated());
+        assertEquals(7, first.getCreated());
         assertEquals(0, first.getSkipped());
         assertEquals(0, second.getCreated());
-        assertEquals(4, second.getSkipped());
+        assertEquals(7, second.getSkipped());
     }
 }

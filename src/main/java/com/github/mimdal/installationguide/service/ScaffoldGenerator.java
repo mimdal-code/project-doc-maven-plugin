@@ -11,7 +11,10 @@ public class ScaffoldGenerator {
 
     private static final String RESOURCE_ROOT = "scaffold/";
     private static final List<String> FILES = Arrays.asList(
+            "project-doc.yaml",
+            "template/installation-guide.md.tmpl",
             "template/installation-guide.html.tmpl",
+            "template/installation-guide.docx",
             "data/doc-main.yaml",
             "data/doc-vault.yaml",
             "data/doc-properties.yaml"
