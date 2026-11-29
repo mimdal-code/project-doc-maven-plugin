@@ -2,6 +2,7 @@ package com.github.mimdal.installationguide.mojo;
 
 import com.github.mimdal.installationguide.model.ProjectDocConfig;
 import com.github.mimdal.installationguide.model.TemplateConfig;
+import com.github.mimdal.installationguide.model.TemplateFormat;
 import com.github.mimdal.installationguide.service.*;
 import freemarker.template.TemplateException;
 import org.apache.maven.plugin.AbstractMojo;
@@ -51,6 +52,9 @@ public class GenerateMojo extends AbstractMojo {
     private final YamlDataLoader yamlDataLoader = new YamlDataLoader();
 
     private final TemplateRenderer templateRenderer = new TemplateRenderer();
+
+    private final DocxTemplateRenderer docxTemplateRenderer =
+            new DocxTemplateRenderer();
 
     private final ConfigurationValidator configurationValidator =
             new ConfigurationValidator(yamlDataLoader);
@@ -332,16 +336,39 @@ public class GenerateMojo extends AbstractMojo {
         TemplateConfig configuration =
                 templateResult.getConfiguration();
 
-        getLog().info(
-                "  Format:   " + configuration.getTemplateFormat().getValue()
-        );
+        TemplateFormat format = configuration.getTemplateFormat();
 
-        templateRenderer.render(
-                configuration.getTemplateFormat(),
-                templateResult.getTemplateFile(),
-                templateResult.getOutputFile(),
-                templateResult.getDataModel()
-        );
+        getLog().info("  Format:   " + format.getValue());
+
+        switch (format) {
+            case MARKDOWN:
+            case HTML:
+                templateRenderer.render(
+                        format,
+                        templateResult.getTemplateFile(),
+                        templateResult.getOutputFile(),
+                        templateResult.getDataModel()
+                );
+                break;
+
+            case DOCX:
+                docxTemplateRenderer.render(
+                        templateResult.getTemplateFile(),
+                        templateResult.getOutputFile(),
+                        templateResult.getDataModel()
+                );
+                break;
+
+            case PDF:
+                throw new UnsupportedOperationException(
+                        "PDF rendering is not implemented yet."
+                );
+
+            default:
+                throw new IllegalArgumentException(
+                        "Unsupported template format: " + format
+                );
+        }
 
         getLog().info(
                 "Generated: " + templateResult.getOutputFile()
