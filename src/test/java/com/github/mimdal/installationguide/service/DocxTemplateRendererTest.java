@@ -1,6 +1,8 @@
 package com.github.mimdal.installationguide.service;
 
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import org.apache.poi.wp.usermodel.HeaderFooterType;
 import org.apache.poi.xwpf.usermodel.XWPFParagraph;
 import org.apache.poi.xwpf.usermodel.XWPFRun;
 import org.apache.poi.xwpf.usermodel.XWPFTable;
@@ -221,4 +223,86 @@ class DocxTemplateRendererTest {
     private interface DocumentWriter {
         void write(XWPFDocument document) throws Exception;
     }
+
+    @Test
+    void shouldRenderPlaceholdersInHeadersAndFooters() throws Exception {
+        Path template = temporaryDirectory.resolve("header-footer-template.docx");
+        Path output = temporaryDirectory.resolve("header-footer-output.docx");
+
+        try (XWPFDocument document = new XWPFDocument()) {
+            document.createParagraph().createRun().setText("${main.body}");
+
+            org.apache.poi.xwpf.usermodel.XWPFHeader header =
+                    document.createHeader(HeaderFooterType.DEFAULT);
+            header.createParagraph().createRun().setText("Header: ${main.title}");
+
+            org.apache.poi.xwpf.usermodel.XWPFFooter footer =
+                    document.createFooter(HeaderFooterType.DEFAULT);
+            footer.createParagraph().createRun().setText("Footer: ${main.version}");
+
+            try (java.io.OutputStream stream = Files.newOutputStream(template)) {
+                document.write(stream);
+            }
+        }
+
+        Map<String, Object> main = new HashMap<>();
+        main.put("body", "Document body");
+        main.put("title", "Installation Guide");
+        main.put("version", "4.0.1");
+
+        Map<String, Object> model = new HashMap<>();
+        model.put("main", main);
+
+        new DocxTemplateRenderer().render(template, output, model);
+
+        try (XWPFDocument rendered = new XWPFDocument(Files.newInputStream(output))) {
+            assertEquals(
+                    "Document body",
+                    rendered.getParagraphs().get(0).getText()
+            );
+
+            assertEquals(
+                    "Header: Installation Guide",
+                    rendered.getHeaderList().get(0).getParagraphs().get(0).getText()
+            );
+
+            assertEquals(
+                    "Footer: 4.0.1",
+                    rendered.getFooterList().get(0).getParagraphs().get(0).getText()
+            );
+        }
+    }
+
+    @Test
+    void shouldRenderMultiplePlaceholdersInOneParagraph() throws Exception {
+        Path template = temporaryDirectory.resolve("multiple-template.docx");
+        Path output = temporaryDirectory.resolve("multiple-output.docx");
+
+        try (XWPFDocument document = new XWPFDocument()) {
+            document.createParagraph().createRun().setText(
+                    "${main.first} - ${main.second} - ${main.first}"
+            );
+
+            try (java.io.OutputStream stream = Files.newOutputStream(template)) {
+                document.write(stream);
+            }
+        }
+
+        Map<String, Object> main = new HashMap<>();
+        main.put("first", "Alpha");
+        main.put("second", "Beta");
+
+        Map<String, Object> model = new HashMap<>();
+        model.put("main", main);
+
+        new DocxTemplateRenderer().render(template, output, model);
+
+        try (XWPFDocument rendered = new XWPFDocument(Files.newInputStream(output))) {
+            assertEquals(
+                    "Alpha - Beta - Alpha",
+                    rendered.getParagraphs().get(0).getText()
+            );
+        }
+    }
+
 }

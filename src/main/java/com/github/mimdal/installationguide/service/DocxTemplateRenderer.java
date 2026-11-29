@@ -3,6 +3,8 @@ package com.github.mimdal.installationguide.service;
 import org.apache.poi.xwpf.usermodel.IBody;
 import org.apache.poi.xwpf.usermodel.IBodyElement;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
+import org.apache.poi.xwpf.usermodel.XWPFHeader;
+import org.apache.poi.xwpf.usermodel.XWPFFooter;
 import org.apache.poi.xwpf.usermodel.XWPFParagraph;
 import org.apache.poi.xwpf.usermodel.XWPFRun;
 import org.apache.poi.xwpf.usermodel.XWPFTable;
@@ -74,6 +76,14 @@ public class DocxTemplateRenderer {
                  XWPFDocument document = new XWPFDocument(input)) {
 
                 renderBody(document, dataModel);
+
+                for (XWPFHeader header : document.getHeaderList()) {
+                    renderBody(header, dataModel);
+                }
+
+                for (XWPFFooter footer : document.getFooterList()) {
+                    renderBody(footer, dataModel);
+                }
 
                 try (OutputStream output =
                              Files.newOutputStream(temporaryFile)) {
